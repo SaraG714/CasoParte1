@@ -1,0 +1,133 @@
+# =========================================================
+# 2. LIMPIAR_BOILS
+# =========================================================
+
+import re
+import pandas as pd
+
+BOILERPLATE_FRASES = [
+    r"this is a digital copy",
+    r"marks[,\s]+notations and other marginalia",
+    r"the google.{0,20}watermark",
+    r"google book search",
+    r"non-commercial use of the files",
+    r"carefully scan+ed by google",
+    r"long journey from the\s+publisher",
+    r"digitized by google",
+    r"digitalizado por google",
+    r"búsquedas en el texto completo",
+    r"books\.google\.com",
+    r"books\.qgoogle\.com",
+    r"http://books\.",
+    r"library shelves before it was",
+    r"helping them find\s+additional materials",
+    r"please do not remove it",
+    r"scanned by google",
+    r"google as part of a project",
+    r"informingpcoplcabout this projcct",
+    r"keep it legal",
+    r"public domain for users in the united states",
+    r"copyright infringement liabi",
+    r"responsible for ensuring that what you are doing is legal",
+    r"do not assume that just\s+because we believe",
+    r"work is also in the public domain",
+    r"any specific use of\s+any specific book",
+    r"maintain attribution",
+    r"refrain from automated querying",
+    r"about google book",
+    r"google's mission is",
+    r"usage guidelines",
+    r"whether a book is still in copyright",
+    r"make non-commercial use",
+    r"google helps readers",
+    r"hclps rcadcrs",
+    r"rcach ncw audicnccs",
+    r"prcscrvod for gcncrations",
+    r"carcfully scannod",
+    r"projcct and hclping",
+    r"do not assume that a book",
+    r"book's appearance in google",
+    r"copyright varies from country to country",
+    r"we can.{0,5}t offer guidance",
+    r"preserved for generations on library",
+    r"additional materials through google",
+    r"personal.{0,10}non-commercial purposes",
+    r"discover the world.{0,5}s books",
+    r"bancroft library",
+    r"copied from origin",
+    r"c0pie.{0,5}may not be deposited",
+    r"copies may not be deposited in other libraries",
+    r"permission to reproduce in full or in part",
+    r"university of california.{0,20}berkeley",
+    r"upon completion of your research",
+    r"express permission",
+    r"must be obtained in writing from the director",
+    r"california 94720",
+    r"for reference use only",
+    r"please return all copies",
+    r"this book is due at the",
+    r"date due",
+    r"renewed by bringing it to the library",
+    r"louis r\. wilson library",
+    r"wilson library",
+    r"new york public library",
+    r"library of congress",
+    r"british library",
+    r"bodleian library",
+    r"harvard university library",
+    r"stanford university library",
+    r"due at the library",
+    r"return to the library",
+    r"library stamp",
+    r"property of the library",
+    r"withdrawn from the library",
+    r"ex libris",
+    r"gift of",
+    r"donated by",
+    r"presented to the library",
+    r"purchased from",
+    r"archive\.org",
+    r"hathitrust",
+    r"internet archive",
+    r"open library",
+    r"biodiversity heritage library",
+    r"project gutenberg",
+    r"this ebook is for the use of",
+    r"terms of the project gutenberg",
+    r"all rights reserved",
+    r"no part of this (book|publication|work) may be reproduced",
+    r"without (written )?permission (of|from) the publisher",
+    r"printed in the united states",
+    r"printed in great britain",
+    r"first published",
+    r"isbn[\s:\-]?\d",
+    r"library of congress catalog",
+    r"cataloging.in.publication",
+    r"typeset by",
+    r"printed and bound",
+    r"this edition published",
+    r"digitization funded by",
+    r"funding for digitization",
+    r"scanned at \d+ dpi",
+    r"resolution:?\s*\d+ dpi",
+    r"ocr software",
+    r"optical character recognition",
+    r"this file was produced",
+    r"converted to pdf",
+]
+
+def limpiar_boils(df):
+    df = df.copy()
+
+    def _limpiar_boilerplate(texto):
+        if not isinstance(texto, str):
+            return ""
+        oraciones = re.split(r'(?<=[.!?])\s+', texto)
+        oraciones_limpias = [
+            o for o in oraciones
+            if not any(re.search(p, o.lower()) for p in BOILERPLATE_FRASES)
+        ]
+        return " ".join(oraciones_limpias).strip()
+
+    df["text"] = df["text"].apply(_limpiar_boilerplate)
+    return df
